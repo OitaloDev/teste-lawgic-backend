@@ -1,0 +1,41 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Notification {
+  id            Int       @id @default(autoincrement())
+  titulo        String
+  descricao     String
+  dataAudiencia DateTime
+  status        String    @default("EM_ANDAMENTO") // EM_ANDAMENTO | VALIDACAO | CONCLUIDO
+
+  // Dados do notificado (etapa 2)
+  nome          String?
+  email         String?
+  telefone      String?
+  endereco      String?
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+}
+
+model FormField {
+  id          Int      @id @default(autoincrement())
+  step        String   // CRIACAO | NOTIFICADO | VALIDACAO
+  name        String
+  label       String
+  type        String   // 'text', 'textarea', 'date', 'email', 'tel'
+  required    Boolean  @default(false)
+  editable    Boolean  @default(true)
+  order       Int      @default(0)
+  pattern     String?
+  help        String?
+
+  @@index([step])
+  @@unique([step, name])
+}
